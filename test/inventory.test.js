@@ -7,7 +7,6 @@ describe('Sauce Demo inventory', function () {
   this.timeout(30000);
   let driver, inventoryPage;
 
-  // A fresh browser per test keeps tests independent (cart state is stored in the browser)
   beforeEach(async () => {
     driver = await new Builder().forBrowser('chrome').build();
     const loginPage = new LoginPage(driver);

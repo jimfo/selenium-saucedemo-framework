@@ -6,6 +6,7 @@ class InventoryPage {
     this.title = By.css('[data-test="title"]');
     this.items = By.css('.inventory_item');
     this.itemPrices = By.css('.inventory_item_price');
+    this.cartLink = By.css('[data-test="shopping-cart-link"]');
     this.cartBadge = By.css('[data-test="shopping-cart-badge"]');
     this.sortDropdown = By.css('[data-test="product-sort-container"]');
   }
@@ -52,6 +53,9 @@ class InventoryPage {
     const texts = await Promise.all(elements.map(e => e.getText()));
     return texts.map(t => parseFloat(t.replace('$', '')));
   }
+  async openCart() {
+    await this.driver.findElement(this.cartLink).click();
+}
 }
 
 module.exports = InventoryPage;

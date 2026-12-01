@@ -68,7 +68,7 @@ If PowerShell blocks `npm` with a "running scripts is disabled" error, run the c
 
 ## Roadmap
 
-- [ ] Add an `InventoryPage` object and tests for sorting and adding items to the cart
+- [X] Add an `InventoryPage` object and tests for sorting and adding items to the cart
 - [ ] Add a `CartPage` and `CheckoutPage` objects with an end-to-end checkout test
 - [ ] Move test data and the base URL into a config file
 - [ ] Capture a screenshot when a test fails
