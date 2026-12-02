@@ -14,9 +14,10 @@ class LoginPage {
   }
 
   // driver.get() waits for the page to finish loading
-  async open() {
-    await this.driver.get(this.url);
-  }
+ async open() {
+  await this.driver.get(this.url);
+  await this.driver.wait(until.elementLocated(this.usernameInput), 5000);
+}
 
   async login(username, password) {
     await this.driver.findElement(this.usernameInput).sendKeys(username);
