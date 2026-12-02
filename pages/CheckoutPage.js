@@ -1,4 +1,4 @@
-const { By, until } = require('selenium-webdriver');
+const { By, until, Key, error } = require('selenium-webdriver');
 
 /**
  * Page Object for the Sauce Demo checkout flow:
@@ -38,29 +38,61 @@ class CheckoutPage {
     await this.driver.wait(until.elementLocated(this.completeHeader), 5000);
   }
 
-  // Pass an empty string to leave a field blank when testing validation
+  // Types into all three fields, then reads them back and retries if any value was lost.
+  // Added because the form sometimes ended up with a blank field after typing
   async fillInformation(firstName, lastName, postalCode) {
-    await this.driver.findElement(this.firstNameInput).sendKeys(firstName);
-    await this.driver.findElement(this.lastNameInput).sendKeys(lastName);
-    await this.driver.findElement(this.postalCodeInput).sendKeys(postalCode);
+    const fields = [
+      [this.firstNameInput, firstName],
+      [this.lastNameInput, lastName],
+      [this.postalCodeInput, postalCode],
+    ];
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      for (const [locator, text] of fields) {
+        const element = await this.driver.findElement(locator);
+        await element.sendKeys(Key.chord(Key.CONTROL, 'a'), Key.BACK_SPACE);
+        if (text) await element.sendKeys(text);
+      }
+      const values = await Promise.all(
+        fields.map(([locator]) => this.driver.findElement(locator).getAttribute('value'))
+      );
+      if (values.every((value, i) => value === fields[i][1])) return;
+      // Give the page a moment to finish re-rendering before typing again
+      await this.driver.sleep(300);
+    }
+    throw new Error('Checkout form did not keep the values that were typed');
   }
 
+  // If the click is ignored, neither the overview page nor an error appears, so click again.
+  // Safe to repeat: an invalid form just shows the same error again
   async continueToOverview() {
-    await this.driver.findElement(this.continueButton).click();
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await this.clickWhenReady(this.continueButton);
+      try {
+        await this.driver.wait(async () => {
+          const url = await this.driver.getCurrentUrl();
+          const errors = await this.driver.findElements(this.errorMessage);
+          return url.includes('checkout-step-two') || errors.length > 0;
+        }, 2000);
+        return;
+      } catch (err) {
+        if (!(err instanceof error.TimeoutError) || attempt === 3) throw err;
+      }
+    }
   }
 
   async cancel() {
-    await this.driver.findElement(this.cancelButton).click();
+    await this.clickWhenReady(this.cancelButton);
   }
 
   async finish() {
-    await this.driver.findElement(this.finishButton).click();
+    await this.clickWhenReady(this.finishButton);
   }
 
   // The error only appears after an invalid submit, so wait for it to exist
   async getErrorMessage() {
-    const error = await this.driver.wait(until.elementLocated(this.errorMessage), 5000);
-    return error.getText();
+    const errorElement = await this.driver.wait(until.elementLocated(this.errorMessage), 5000);
+    return errorElement.getText();
   }
 
   async getItemNames() {
@@ -80,6 +112,18 @@ class CheckoutPage {
 
   async getConfirmationMessage() {
     return this.driver.findElement(this.completeHeader).getText();
+  }
+
+  // Scrolls the element to the center of the window with no animation, then clicks it.
+  // Added after clicks near the bottom of a small window intermittently did nothing
+  async clickWhenReady(locator) {
+    const element = await this.driver.wait(until.elementLocated(locator), 5000);
+    await this.driver.executeScript(
+      'arguments[0].scrollIntoView({ block: "center", behavior: "instant" })',
+      element
+    );
+    await this.driver.wait(until.elementIsVisible(element), 5000);
+    await element.click();
   }
 }
 

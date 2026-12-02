@@ -1,4 +1,4 @@
-const { By, until } = require('selenium-webdriver');
+const { By, until, error } = require('selenium-webdriver');
 
 /**
  * Page Object for the Sauce Demo cart page (/cart.html).
@@ -31,12 +31,20 @@ class CartPage {
     return items.length;
   }
 
-  // Returns the visible product names, e.g. ['Sauce Labs Backpack']
+  // The page can re-render between finding the elements and reading their text,
+  // which makes the references stale, so find them again and retry (up to 3 attempts)
   async getItemNames() {
-    const elements = await this.driver.findElements(this.itemNames);
-    return Promise.all(elements.map(e => e.getText()));
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const elements = await this.driver.findElements(this.itemNames);
+        return await Promise.all(elements.map(e => e.getText()));
+      } catch (err) {
+        if (!(err instanceof error.StaleElementReferenceError) || attempt === 3) throw err;
+      }
+    }
   }
 
+  // itemKey is the lowercase, hyphenated product name, e.g. 'sauce-labs-backpack'
   async removeItem(itemKey) {
     await this.driver.findElement(By.css(`[data-test="remove-${itemKey}"]`)).click();
   }
@@ -45,8 +53,10 @@ class CartPage {
     await this.driver.findElement(this.continueShoppingButton).click();
   }
 
+  // Wait for the button to exist first, since the cart can render a moment after the URL changes
   async startCheckout() {
-    await this.driver.findElement(this.checkoutButton).click();
+    const button = await this.driver.wait(until.elementLocated(this.checkoutButton), 5000);
+    await button.click();
   }
 }
 

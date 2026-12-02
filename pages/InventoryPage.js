@@ -12,7 +12,6 @@ class InventoryPage {
     this.itemPrices = By.css('.inventory_item_price');
     this.cartLink = By.css('[data-test="shopping-cart-link"]');
     this.cartBadge = By.css('[data-test="shopping-cart-badge"]');
-    this.sortDropdown = By.css('[data-test="product-sort-container"]');
   }
 
   // SPA navigation doesn't trigger a full page load. Wait for the URL change first,
@@ -32,6 +31,7 @@ class InventoryPage {
     return items.length;
   }
 
+  // itemKey is the lowercase, hyphenated product name, e.g. 'sauce-labs-backpack'
   async addItemToCart(itemKey) {
     await this.driver.findElement(By.css(`[data-test="add-to-cart-${itemKey}"]`)).click();
   }

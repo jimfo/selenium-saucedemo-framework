@@ -13,11 +13,12 @@ class LoginPage {
     this.loginButton = By.id('login-button');
   }
 
-  // driver.get() waits for the page to finish loading
- async open() {
-  await this.driver.get(this.url);
-  await this.driver.wait(until.elementLocated(this.usernameInput), 5000);
-}
+  // get() returns at the browser's load event, but this SPA renders the form afterward,
+  // so wait for the username field before returning
+  async open() {
+    await this.driver.get(this.url);
+    await this.driver.wait(until.elementLocated(this.usernameInput), 5000);
+  }
 
   async login(username, password) {
     await this.driver.findElement(this.usernameInput).sendKeys(username);
@@ -28,11 +29,11 @@ class LoginPage {
   // The error only appears after a failed login, so wait for it to exist
   // before reading its text. Returns the visible message as a string
   async getErrorMessage() {
-  const error = await this.driver.wait(
-    until.elementLocated(By.css('[data-test="error"]')),
-    5000
-  );
-  return error.getText();
+    const error = await this.driver.wait(
+      until.elementLocated(By.css('[data-test="error"]')),
+      5000
+    );
+    return error.getText();
   }
 }
 
