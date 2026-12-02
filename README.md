@@ -16,6 +16,8 @@ This is a learning project. Sauce Demo is a public demo site built for test auto
 
 ```
 selenium-project/
+├── helpers/
+│   └── driver.js          # Builds the Chrome driver; HEADLESS option and failure screenshots
 ├── pages/
 │   ├── LoginPage.js       # Login page locators and actions
 │   ├── InventoryPage.js   # Products page: add/remove items, sorting, prices
@@ -70,7 +72,7 @@ selenium-project/
 ### Install
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/selenium-saucedemo-framework.git
+git clone https://github.com/jimfo/selenium-saucedemo-framework.git
 cd selenium-saucedemo-framework
 npm install
 ```
@@ -81,6 +83,20 @@ npm install
 npm test
 ```
 
+### Run headless (no browser window)
+
+Windows (Command Prompt):
+
+```bash
+set "HEADLESS=true" && npm test
+```
+
+macOS / Linux:
+
+```bash
+HEADLESS=true npm test
+```
+
 Chrome opens, runs each scenario, and the results print in the terminal.
 
 ### Windows note
@@ -89,14 +105,14 @@ If PowerShell blocks `npm` with a "running scripts is disabled" error, run the c
 
 ## Roadmap
 
-- [X] Add an `InventoryPage` object and tests for sorting and adding items to the cart
-- [X] Add `CartPage` and `CheckoutPage` objects with an end-to-end checkout test
+- [x] Add an `InventoryPage` object and tests for sorting and adding items to the cart
+- [x] Add `CartPage` and `CheckoutPage` objects with an end-to-end checkout test
+- [x] Support headless runs through the `HEADLESS` environment variable
+- [ ] Capture a screenshot when a test fails (checkout tests only so far)
 - [ ] Move test data and the base URL into a config file
-- [ ] Capture a screenshot when a test fails
 - [ ] Add an HTML test report
 - [ ] Run headless in CI with GitHub Actions
 
 ## Author
 
 Built by James as part of a transition from UAT into test automation.
-"# selenium-saucedemo-framework" 
