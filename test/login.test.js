@@ -1,4 +1,5 @@
-const { Builder, until } = require('selenium-webdriver');
+const { until } = require('selenium-webdriver');
+const { createDriver } = require('../helpers/driver');
 const assert = require('assert');
 const LoginPage = require('../pages/LoginPage');
 
@@ -10,13 +11,16 @@ describe('Sauce Demo login', function () {
   // One browser is shared by all login tests. That's safe here because
   // each test starts by reloading the login page and none depend on cart state
   before(async () => {
-    driver = await new Builder().forBrowser('chrome').build();
+    driver = await createDriver();
     loginPage = new LoginPage(driver);
   });
 
-  // Close the browser
+  // Close the browser (skipped if Chrome never started)
   after(async () => {
-    await driver.quit();
+    if (driver) {
+      await driver.quit();
+      driver = undefined;
+    }
   });
 
   it('logs in with a valid user', async () => {

@@ -1,4 +1,4 @@
-const { Builder } = require('selenium-webdriver');
+const { createDriver, saveScreenshot } = require('../helpers/driver');
 const assert = require('assert');
 const LoginPage = require('../pages/LoginPage');
 const InventoryPage = require('../pages/InventoryPage');
@@ -13,7 +13,7 @@ describe('Sauce Demo checkout', function () {
   // Every test starts on the checkout information page with two items in the cart.
   // A fresh browser per test keeps them independent, since cart state lives in the browser
   beforeEach(async () => {
-    driver = await new Builder().forBrowser('chrome').build();
+    driver = await createDriver();
     const loginPage = new LoginPage(driver);
     inventoryPage = new InventoryPage(driver);
     cartPage = new CartPage(driver);
@@ -30,9 +30,20 @@ describe('Sauce Demo checkout', function () {
     await checkoutPage.waitUntilInformationLoaded();
   });
 
-  // Always close the browser, even if a test fails
-  afterEach(async () => {
-    await driver.quit();
+  // Save a screenshot if the test failed, then always close the browser.
+  // This must be a regular function, not an arrow function, so Mocha's `this` works
+  afterEach(async function () {
+    if (!driver) return;
+    try {
+      if (this.currentTest.state === 'failed') {
+        await saveScreenshot(driver, this.currentTest.title);
+      }
+    } catch (err) {
+      console.error('Could not save screenshot:', err.message);
+    } finally {
+      await driver.quit();
+      driver = undefined;
+    }
   });
 
   it('completes a purchase with valid information', async () => {
