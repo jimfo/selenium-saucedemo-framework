@@ -1,5 +1,9 @@
 const { By, until } = require('selenium-webdriver');
 
+/**
+ * Page Object for the Sauce Demo login page (the site's home page).
+ * Locators are defined once here so tests never contain selectors.
+ */
 class LoginPage {
   constructor(driver) {
     this.driver = driver;
@@ -9,6 +13,7 @@ class LoginPage {
     this.loginButton = By.id('login-button');
   }
 
+  // driver.get() waits for the page to finish loading
   async open() {
     await this.driver.get(this.url);
   }
@@ -19,6 +24,8 @@ class LoginPage {
     await this.driver.findElement(this.loginButton).click();
   }
 
+  // The error only appears after a failed login, so wait for it to exist
+  // before reading its text. Returns the visible message as a string
   async getErrorMessage() {
   const error = await this.driver.wait(
     until.elementLocated(By.css('[data-test="error"]')),

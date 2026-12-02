@@ -1,5 +1,9 @@
 const { By, until } = require('selenium-webdriver');
 
+/**
+ * Page Object for the Sauce Demo inventory (Products) page.
+ * Locators are defined once here so tests never contain selectors.
+ */
 class InventoryPage {
   constructor(driver) {
     this.driver = driver;
@@ -11,6 +15,8 @@ class InventoryPage {
     this.sortDropdown = By.css('[data-test="product-sort-container"]');
   }
 
+  // SPA navigation doesn't trigger a full page load. Wait for the URL change first,
+  // because every page has a title element and the old page's title would satisfy the wait
   async waitUntilLoaded() {
     await this.driver.wait(until.urlContains('inventory'), 5000);
     await this.driver.wait(until.elementLocated(this.title), 5000);
@@ -20,22 +26,23 @@ class InventoryPage {
     return this.driver.findElement(this.title).getText();
   }
 
+  // Uses findElements so an empty cart returns 0 instead of throwing NoSuchElementError
   async getItemCount() {
     const items = await this.driver.findElements(this.items);
     return items.length;
   }
 
-  // slug example: 'sauce-labs-backpack'
-  async addItemToCart(slug) {
-    await this.driver.findElement(By.css(`[data-test="add-to-cart-${slug}"]`)).click();
+  async addItemToCart(itemKey) {
+    await this.driver.findElement(By.css(`[data-test="add-to-cart-${itemKey}"]`)).click();
   }
 
-  async removeItemFromCart(slug) {
-    await this.driver.findElement(By.css(`[data-test="remove-${slug}"]`)).click();
+  async removeItemFromCart(itemKey) {
+    await this.driver.findElement(By.css(`[data-test="remove-${itemKey}"]`)).click();
   }
 
+  // The badge only exists when the cart has items, so use findElements
+  // to return 0 instead of throwing NoSuchElementError
   async getCartCount() {
-    // The badge only exists when the cart has items, so use findElements
     const badges = await this.driver.findElements(this.cartBadge);
     if (badges.length === 0) return 0;
     return parseInt(await badges[0].getText(), 10);
@@ -48,14 +55,17 @@ class InventoryPage {
       .click();
   }
 
+  // Returns prices as numbers (e.g. 29.99), not strings like '$29.99',
+  // so tests can compare and sort them correctly
   async getPrices() {
     const elements = await this.driver.findElements(this.itemPrices);
     const texts = await Promise.all(elements.map(e => e.getText()));
     return texts.map(t => parseFloat(t.replace('$', '')));
   }
+
   async openCart() {
     await this.driver.findElement(this.cartLink).click();
-}
+  }
 }
 
 module.exports = InventoryPage;

@@ -5,19 +5,24 @@ const InventoryPage = require('../pages/InventoryPage');
 const CartPage = require('../pages/CartPage');
 
 describe('Sauce Demo cart', function () {
+  // Raise Mocha's 2-second default (2000 ms) to 30 seconds
   this.timeout(30000);
   let driver, inventoryPage, cartPage;
 
+  // A fresh browser per test, because cart contents are stored in the browser.
+  // Starting clean keeps every test independent of the others
   beforeEach(async () => {
     driver = await new Builder().forBrowser('chrome').build();
     const loginPage = new LoginPage(driver);
     inventoryPage = new InventoryPage(driver);
     cartPage = new CartPage(driver);
+    // Logging in is a precondition here, not what is being tested
     await loginPage.open();
     await loginPage.login('standard_user', 'secret_sauce');
     await inventoryPage.waitUntilLoaded();
   });
 
+  // Close the browser
   afterEach(async () => {
     await driver.quit();
   });
@@ -26,6 +31,7 @@ describe('Sauce Demo cart', function () {
     await inventoryPage.addItemToCart('sauce-labs-backpack');
     await inventoryPage.addItemToCart('sauce-labs-bike-light');
     await inventoryPage.openCart();
+    // Cart navigation is client-side, so wait for the cart page before reading it
     await cartPage.waitUntilLoaded();
 
     assert.strictEqual(await cartPage.getTitleText(), 'Your Cart');
@@ -42,6 +48,7 @@ describe('Sauce Demo cart', function () {
     await cartPage.waitUntilLoaded();
 
     await cartPage.removeItem('sauce-labs-backpack');
+    // Check the count and the name, so we know the right item was removed
     assert.strictEqual(await cartPage.getItemCount(), 1);
     const names = await cartPage.getItemNames();
     assert.ok(!names.includes('Sauce Labs Backpack'));
@@ -54,6 +61,7 @@ describe('Sauce Demo cart', function () {
 
     await cartPage.continueShopping();
     await inventoryPage.waitUntilLoaded();
+    // The cart badge on the inventory page should still show the item
     assert.strictEqual(await inventoryPage.getCartCount(), 1);
   });
 });
