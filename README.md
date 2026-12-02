@@ -12,6 +12,9 @@ This is a learning project. Sauce Demo is a public demo site built for test auto
 - Node's built-in `assert` module for assertions
 - Google Chrome
 
+## Project Structure
+
+```
 selenium-project/
 ├── pages/
 │   ├── LoginPage.js       # Login page locators and actions
@@ -26,6 +29,7 @@ selenium-project/
 ├── .gitignore
 ├── package.json
 └── README.md
+```
 
 ## What Is Covered
 
