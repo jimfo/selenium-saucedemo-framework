@@ -29,4 +29,12 @@ async function saveScreenshot(driver, testTitle) {
   fs.writeFileSync(path.join(dir, `${fileName}.png`), image, 'base64');
 }
 
-module.exports = { createDriver, saveScreenshot };
+// Saves a screenshot unless the current test passed, which also covers
+// tests whose beforeEach hook failed
+async function screenshotIfFailed(driver, test) {
+  if (driver && test && test.state !== 'passed') {
+    await saveScreenshot(driver, test.title);
+  }
+}
+
+module.exports = { createDriver, saveScreenshot, screenshotIfFailed };

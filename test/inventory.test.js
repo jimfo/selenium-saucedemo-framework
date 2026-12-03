@@ -1,4 +1,4 @@
-const { createDriver } = require('../helpers/driver');
+const { createDriver, screenshotIfFailed } = require('../helpers/driver');
 const assert = require('assert');
 const LoginPage = require('../pages/LoginPage');
 const InventoryPage = require('../pages/InventoryPage');
@@ -20,9 +20,15 @@ describe('Sauce Demo inventory', function () {
     await inventoryPage.waitUntilLoaded();
   });
 
-  // Close the browser (skipped if Chrome never started)
-  afterEach(async () => {
-    if (driver) {
+  // Save a screenshot unless the test passed, then always close the browser.
+  // Must be a regular function, not an arrow function, so Mocha's `this` works
+  afterEach(async function () {
+    if (!driver) return;
+    try {
+      await screenshotIfFailed(driver, this.currentTest);
+    } catch (err) {
+      console.error('Could not save screenshot:', err.message);
+    } finally {
       await driver.quit();
       driver = undefined;
     }

@@ -1,4 +1,5 @@
 const { By, until } = require('selenium-webdriver');
+const { clickUntil } = require('../helpers/interactions');
 
 /**
  * Page Object for the Sauce Demo inventory (Products) page.
@@ -63,8 +64,11 @@ class InventoryPage {
     return texts.map(t => parseFloat(t.replace('$', '')));
   }
 
+  // Retries the click if the cart page doesn't open (see clickUntil)
   async openCart() {
-    await this.driver.findElement(this.cartLink).click();
+    await clickUntil(this.driver, this.cartLink, async () =>
+      (await this.driver.getCurrentUrl()).includes('cart')
+    );
   }
 }
 

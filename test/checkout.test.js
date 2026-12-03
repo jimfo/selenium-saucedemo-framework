@@ -1,4 +1,4 @@
-const { createDriver, saveScreenshot } = require('../helpers/driver');
+const { createDriver, screenshotIfFailed } = require('../helpers/driver');
 const assert = require('assert');
 const LoginPage = require('../pages/LoginPage');
 const InventoryPage = require('../pages/InventoryPage');
@@ -30,14 +30,12 @@ describe('Sauce Demo checkout', function () {
     await checkoutPage.waitUntilInformationLoaded();
   });
 
-  // Save a screenshot if the test failed, then always close the browser.
-  // This must be a regular function, not an arrow function, so Mocha's `this` works
+  // Save a screenshot unless the test passed, then always close the browser.
+  // Must be a regular function, not an arrow function, so Mocha's `this` works
   afterEach(async function () {
     if (!driver) return;
     try {
-      if (this.currentTest.state === 'failed') {
-        await saveScreenshot(driver, this.currentTest.title);
-      }
+      await screenshotIfFailed(driver, this.currentTest);
     } catch (err) {
       console.error('Could not save screenshot:', err.message);
     } finally {
