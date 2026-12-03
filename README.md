@@ -1,6 +1,8 @@
 # Selenium Sauce Demo Test Automation
 
-UI test automation for the [Sauce Demo](https://www.saucedemo.com) practice site, built with **Selenium WebDriver**, **JavaScript**, and **Mocha**, using the **Page Object Model (POM)** design pattern.
+[![Tests](https://github.com/jimfo/selenium-saucedemo-framework/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/jimfo/selenium-saucedemo-framework/actions/workflows/tests.yml)
+
+UI test automation for the [Sauce Demo](https://www.saucedemo.com) practice site, built with **Selenium WebDriver**, **JavaScript**, and **Mocha**, using the **Page Object Model (POM)** design pattern. Tests run headless in GitHub Actions on every push.
 
 This is a learning project. Sauce Demo is a public demo site built for test automation practice, so no real applications or data are involved.
 
@@ -11,18 +13,23 @@ This is a learning project. Sauce Demo is a public demo site built for test auto
 - [Mocha](https://mochajs.org) test runner
 - Node's built-in `assert` module for assertions
 - Google Chrome
+- GitHub Actions for continuous integration
 
 ## Project Structure
 
 ```
 selenium-project/
+├── .github/
+│   └── workflows/
+│       └── tests.yml          # CI: runs the suite headless on every push
 ├── helpers/
-│   └── driver.js          # Builds the Chrome driver; HEADLESS option and failure screenshots
+│   ├── driver.js              # Builds the Chrome driver; HEADLESS option; failure screenshots
+│   └── interactions.js        # clickUntil(): retries a click that had no effect
 ├── pages/
-│   ├── LoginPage.js       # Login page locators and actions
-│   ├── InventoryPage.js   # Products page: add/remove items, sorting, prices
-│   ├── CartPage.js        # Cart page: items, remove, continue shopping
-│   └── CheckoutPage.js    # All three checkout screens
+│   ├── LoginPage.js           # Login page locators and actions
+│   ├── InventoryPage.js       # Products page: add/remove items, sorting, prices
+│   ├── CartPage.js            # Cart page: items, remove, continue shopping
+│   └── CheckoutPage.js        # All three checkout screens
 ├── test/
 │   ├── login.test.js
 │   ├── inventory.test.js
@@ -59,8 +66,11 @@ selenium-project/
 ## Design Notes
 
 - **Page Object Model:** locators and page actions live in page classes, not in the tests. If the UI changes, only the page object needs updating.
-- **Explicit waits:** tests wait for specific conditions (such as the URL changing or an error element appearing) instead of using fixed sleeps, which helps reduce flaky tests.
-- **Independent tests:** each test starts from a fresh page load and does not depend on another test.
+- **Explicit waits:** tests wait for specific conditions (such as the URL changing or an element appearing) instead of using fixed sleeps. Sauce Demo is a single-page app, so page navigation does not trigger a full page load, and each page object waits for its own URL and a key element.
+- **Independent tests:** the inventory, cart, and checkout tests each start a fresh browser, because cart state is stored in the browser.
+- **Expected results calculated independently:** the sort test and the order-total test work out the correct answer themselves, instead of copying the site's logic.
+- **Handling flaky interactions:** the demo site re-renders after some actions, so a few steps retry on known failure modes (stale element references, form values that did not stick, clicks that had no effect). The retries are narrow and give up after a few attempts, so real failures still show up.
+- **Failure screenshots:** when a test does not pass, a screenshot is saved to `screenshots/`. In CI these are uploaded as a build artifact.
 
 ## Getting Started
 
@@ -83,6 +93,8 @@ npm install
 npm test
 ```
 
+Chrome opens, runs each scenario, and the results print in the terminal.
+
 ### Run headless (no browser window)
 
 Windows (Command Prompt):
@@ -97,21 +109,24 @@ macOS / Linux:
 HEADLESS=true npm test
 ```
 
-Chrome opens, runs each scenario, and the results print in the terminal.
-
 ### Windows note
 
 If PowerShell blocks `npm` with a "running scripts is disabled" error, run the commands in Command Prompt instead, or use `npm.cmd test`.
+
+## Continuous Integration
+
+The workflow in `.github/workflows/tests.yml` runs on every push and pull request. It installs Node.js and the dependencies, then runs the suite in headless Chrome. If a test fails, the failure screenshots are uploaded as a downloadable artifact on the run page.
 
 ## Roadmap
 
 - [x] Add an `InventoryPage` object and tests for sorting and adding items to the cart
 - [x] Add `CartPage` and `CheckoutPage` objects with an end-to-end checkout test
 - [x] Support headless runs through the `HEADLESS` environment variable
-- [ ] Capture a screenshot when a test fails (checkout tests only so far)
+- [x] Capture a screenshot when a test fails
+- [x] Run headless in CI with GitHub Actions
 - [ ] Move test data and the base URL into a config file
 - [ ] Add an HTML test report
-- [ ] Run headless in CI with GitHub Actions
+- [ ] Add more scenarios (logout, other sort options, product details)
 
 ## Author
 
