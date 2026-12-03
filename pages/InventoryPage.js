@@ -1,4 +1,5 @@
 const { By, until } = require('selenium-webdriver');
+const { clickUntil } = require('../helpers/interactions');
 
 /**
  * Page Object for the Sauce Demo inventory (Products) page.
@@ -12,7 +13,6 @@ class InventoryPage {
     this.itemPrices = By.css('.inventory_item_price');
     this.cartLink = By.css('[data-test="shopping-cart-link"]');
     this.cartBadge = By.css('[data-test="shopping-cart-badge"]');
-    this.sortDropdown = By.css('[data-test="product-sort-container"]');
   }
 
   // SPA navigation doesn't trigger a full page load. Wait for the URL change first,
@@ -32,6 +32,7 @@ class InventoryPage {
     return items.length;
   }
 
+  // itemKey is the lowercase, hyphenated product name, e.g. 'sauce-labs-backpack'
   async addItemToCart(itemKey) {
     await this.driver.findElement(By.css(`[data-test="add-to-cart-${itemKey}"]`)).click();
   }
@@ -63,8 +64,11 @@ class InventoryPage {
     return texts.map(t => parseFloat(t.replace('$', '')));
   }
 
+  // Retries the click if the cart page doesn't open (see clickUntil)
   async openCart() {
-    await this.driver.findElement(this.cartLink).click();
+    await clickUntil(this.driver, this.cartLink, async () =>
+      (await this.driver.getCurrentUrl()).includes('cart')
+    );
   }
 }
 
